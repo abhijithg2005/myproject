@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Provider Dashboard | HomeCare</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+
+        .table thead {
+            background-color: #212529;
+            color: white;
+        }
+
+        .badge-status {
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 20px;
+        }
+
+        .rating-star {
+            color: #ffc107;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <!-- ================= DASHBOARD HEADER ================= -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Service Provider Dashboard</h2>
+        <p class="text-muted">Manage your bookings, earnings and ratings</p>
+    </div>
+
+
+    <!-- ================= BOOKINGS CARD ================= -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4 class="mb-3">Customer Bookings</h4>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Address</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.user.fullname }}</td>
+                            <td>{{ booking.service.name }}</td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td>{{ booking.booking_time }}</td>
+                            <td>{{ booking.address }}</td>
+
+                            <!-- Status Badge -->
+                            <td>
+                                {% if booking.status == "Pending" %}
+                                    <span class="badge bg-warning badge-status">
+                                        Pending
+                                    </span>
+                                {% elif booking.status == "Confirmed" %}
+                                    <span class="badge bg-primary badge-status">
+                                        Confirmed
+                                    </span>
+                                {% elif booking.status == "Completed" %}
+                                    <span class="badge bg-success badge-status">
+                                        Completed
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger badge-status">
+                                        Cancelled
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                {% if booking.status == "Pending" %}
+                                    <a href="{% url 'accept_booking' booking.id %}"
+                                       class="btn btn-sm btn-success me-1">
+                                       Accept
+                                    </a>
+
+                                    <a href="{% url 'reject_booking' booking.id %}"
+                                       class="btn btn-sm btn-danger">
+                                       Reject
+                                    </a>
+                                {% endif %}
+
+                                {% if booking.status == "Confirmed" %}
+                                    <a href="{% url 'complete_booking' booking.id %}"
+                                       class="btn btn-sm btn-info text-white">
+                                       Mark Completed
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-muted">
+                                No bookings available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= EARNINGS CARD ================= -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body text-center">
+
+            <h4>Total Earnings</h4>
+            <h2 class="text-success fw-bold">
+                ₹ {{ total_earnings }}
+            </h2>
+
+        </div>
+    </div>
+
+
+    <!-- ================= RATINGS CARD ================= -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h4 class="mb-3">My Ratings & Reviews</h4>
+
+            {% for booking in bookings %}
+                {% for review in booking.service.review_set.all %}
+                    <div class="border rounded p-3 mb-3 bg-light">
+
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ review.user.fullname }}</strong>
+                            <span class="rating-star">
+                                ⭐ {{ review.rating }} / 5
+                            </span>
+                        </div>
+
+                        <p class="mb-0 mt-2">
+                            {{ review.comment }}
+                        </p>
+
+                    </div>
+                {% endfor %}
+            {% empty %}
+                <p class="text-muted">No reviews yet.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Earnings | HomeCare</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .earnings-card {
+            border-radius: 15px;
+        }
+
+        .earning-amount {
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .table thead {
+            background-color: #212529;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <!-- ===== PAGE HEADER ===== -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">My Earnings</h2>
+        <p class="text-muted">Track your completed service income</p>
+    </div>
+
+    <!-- ===== TOTAL EARNINGS CARD ===== -->
+    <div class="card shadow earnings-card mb-4">
+        <div class="card-body text-center">
+
+            <h5>Total Earnings</h5>
+
+            <div class="text-success earning-amount">
+                ₹ {{ total_earnings }}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== COMPLETED BOOKINGS TABLE ===== -->
+    <div class="card shadow earnings-card">
+        <div class="card-body">
+
+            <h5 class="mb-3">Completed Bookings</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover text-center align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in completed_bookings %}
+                        <tr>
+                            <td>{{ booking.user.fullname }}</td>
+                            <td>{{ booking.service.name }}</td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td class="fw-bold text-success">
+                                ₹ {{ booking.service.price }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-muted">
+                                No completed bookings yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

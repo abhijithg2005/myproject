@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ service.name }} | Service Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .service-img {
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .rating-star {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow-lg border-0">
+        <div class="card-body">
+
+            <div class="row">
+
+                <!-- ================= SERVICE IMAGE ================= -->
+                <div class="col-md-5 text-center">
+                    {% if service.image %}
+                        <img src="{{ service.image.url }}"
+                             class="img-fluid service-img mb-3">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x300"
+                             class="img-fluid service-img mb-3">
+                    {% endif %}
+                </div>
+
+                <!-- ================= SERVICE DETAILS ================= -->
+                <div class="col-md-7">
+
+                    <h2 class="fw-bold">{{ service.name }}</h2>
+
+                    <p class="text-muted">{{ service.description }}</p>
+
+                    <h4 class="text-success fw-bold">
+                        ₹ {{ service.price }}
+                    </h4>
+
+                    <hr>
+
+                    <!-- Average Rating -->
+                    <h5>
+                        Average Rating:
+                        {% if average_rating %}
+                            <span class="rating-star">
+                                ⭐ {{ average_rating|floatformat:1 }} / 5
+                            </span>
+                        {% else %}
+                            No Ratings Yet
+                        {% endif %}
+                    </h5>
+
+                    <hr>
+
+                    <!-- Provider Details -->
+                    <h5 class="fw-bold">Service Provider</h5>
+
+                    {% if service.provider %}
+                        <p><strong>Name:</strong> {{ service.provider.fullname }}</p>
+                        <p><strong>Phone:</strong> {{ service.provider.phone }}</p>
+                        <p><strong>Address:</strong> {{ service.provider.address }}</p>
+                    {% else %}
+                        <p class="text-muted">No provider assigned.</p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= REVIEWS SECTION ================= -->
+    <div class="card shadow border-0 mt-4">
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-3">⭐ Reviews</h4>
+
+            {% for review in reviews %}
+                <div class="border rounded p-3 mb-3 bg-light">
+                    <strong>{{ review.user.fullname }}</strong>
+                    <span class="rating-star">⭐ {{ review.rating }}/5</span>
+                    <p class="mb-0">{{ review.comment }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">No reviews yet.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- ================= ADD REVIEW SECTION ================= -->
+    {% if user.is_authenticated %}
+    <div class="card shadow border-0 mt-4">
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">Add Your Review</h5>
+
+            <form method="POST" action="{% url 'add_review' service.id %}">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Rating</label>
+                    <select name="rating"
+                            class="form-select"
+                            required>
+                        <option value="">Select Rating</option>
+                        <option value="1">1 ⭐</option>
+                        <option value="2">2 ⭐</option>
+                        <option value="3">3 ⭐</option>
+                        <option value="4">4 ⭐</option>
+                        <option value="5">5 ⭐</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Comment</label>
+                    <textarea name="comment"
+                              class="form-control"
+                              rows="3"
+                              required></textarea>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Submit Review
+                </button>
+            </form>
+
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #36d1dc, #5b86e5);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .card-custom {
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: none;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(45deg, #343a40, #212529);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0 !important;
+            text-align: center;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+            transition: 0.3s;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .btn-sm {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .back-btn {
+            border-radius: 10px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <div class="card card-custom">
+
+        <div class="card-header card-header-custom">
+            <h3 class="mb-0" style="color: white;">👥 Manage Users</h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for user in users %}
+                    <tr>
+
+                        <td><strong>{{ user.fullname }}</strong></td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+
+                        <td>
+                            {% if user.status == "Blocked" %}
+                                <span class="badge bg-danger">Blocked</span>
+                            {% else %}
+                                <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'edit_user' user.id %}"
+                               class="btn btn-warning btn-sm me-1">
+                               ✏ Edit
+                            </a>
+
+                            {% if user.status == "Blocked" %}
+                                <a href="{% url 'unblock_user' user.id %}"
+                                   class="btn btn-success btn-sm me-1">
+                                   ✔ Unblock
+                                </a>
+                            {% else %}
+                                <a href="{% url 'block_user' user.id %}"
+                                   class="btn btn-danger btn-sm me-1">
+                                   🚫 Block
+                                </a>
+                            {% endif %}
+
+                            <a href="{% url 'delete_user' user.id %}"
+                               class="btn btn-dark btn-sm"
+                               onclick="return confirm('Delete this user?')">
+                               🗑 Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No Users Found
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="text-end mt-3">
+                <a href="{% url 'home' %}" class="btn btn-primary back-btn">
+                    ⬅ Back to Home
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

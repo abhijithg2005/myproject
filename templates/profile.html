@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Profile</title>
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 50px 0;
+        min-height: 100vh;
+
+        /* NEW MODERN GRADIENT BACKGROUND */
+        background: linear-gradient(135deg,
+                    #1e3c72 0%,
+                    #2a5298 30%,
+                    #6a11cb 60%,
+                    #ff758c 85%,
+                    #ffb199 100%);
+        background-attachment: fixed;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        padding: 45px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        max-width: 700px;
+        margin: auto;
+        transition: 0.4s ease;
+        color: white;
+    }
+
+    .card:hover {
+        transform: translateY(-8px);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    h3 {
+        margin-top: 20px;
+        font-weight: 500;
+        color: #fff;
+    }
+
+    label {
+        font-weight: 500;
+        font-size: 14px;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+        border-radius: 12px;
+        border: none;
+        font-size: 14px;
+        background: rgba(255,255,255,0.25);
+        color: white;
+        transition: 0.3s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: rgba(255,255,255,0.8);
+    }
+
+    input:focus, textarea:focus {
+        outline: none;
+        background: rgba(255,255,255,0.4);
+        box-shadow: 0 0 10px rgba(255,255,255,0.6);
+    }
+
+    textarea {
+        resize: none;
+        height: 90px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+    }
+
+    .profile-img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        margin: 0 auto 25px auto;
+        border: 4px solid rgba(255,255,255,0.7);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    hr {
+        border: none;
+        height: 1px;
+        background: rgba(255,255,255,0.4);
+        margin: 30px 0;
+    }
+
+    .back-btn {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        text-decoration: none;
+        padding: 12px;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        border-radius: 30px;
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+    .back-btn:hover {
+        background: black;
+        transform: scale(1.05);
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>My Profile</h2>
+
+    {% if request.user.profile %}
+        <img src="{{ request.user.profile.url }}" class="profile-img">
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Full Name</label>
+        <input type="text" name="fullname" value="{{ request.user.fullname }}">
+
+        <label>Phone</label>
+        <input type="text" name="phone" value="{{ request.user.phone }}">
+
+        <label>Address</label>
+        <textarea name="address">{{ request.user.address }}</textarea>
+
+        <label>Profile Picture</label>
+        <input type="file" name="profile">
+
+        {% if request.user.role == "Service Provider" %}
+
+            <hr>
+            <h3>Service Provider Details</h3>
+
+            <label>Skills</label>
+            <textarea name="skills">{{ request.user.skills }}</textarea>
+
+            <label>Experience (Years)</label>
+            <input type="number" name="experience" value="{{ request.user.experience }}">
+
+            <label>Availability</label>
+            <input type="text" name="availability" value="{{ request.user.availability }}">
+
+            <label>Service Charge</label>
+            <input type="number" name="service_charge" value="{{ request.user.service_charge }}">
+
+        {% endif %}
+
+        <button type="submit">Update Profile</button>
+    </form>
+
+    <a href="{% url 'home' %}" class="back-btn">Back To Home</a>
+</div>
+
+</body>
+</html>

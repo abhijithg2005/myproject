@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Services</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .card-custom {
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            border: none;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(45deg, #343a40, #212529);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0 !important;
+            text-align: center;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+            transition: 0.3s;
+        }
+
+        .btn-sm {
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .service-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+        }
+
+        .add-btn {
+            border-radius: 10px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <div class="card card-custom">
+
+        <div class="card-header card-header-custom">
+            <h3 class="mb-0" style="color: white;">🛠 Manage Services</h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">All Services</h5>
+                <a href="{% url 'add_service' %}" 
+                   class="btn btn-primary add-btn">
+                    ➕ Add New Service
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                            <th>Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for service in services %}
+                    <tr>
+
+                        <td><strong>{{ service.name }}</strong></td>
+
+                        <td>
+                            {% if service.category %}
+                                {{ service.category.name }}
+                            {% else %}
+                                <span class="text-muted">Not Assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td style="max-width: 200px;">
+                            {{ service.description|truncatechars:60 }}
+                        </td>
+
+                        <td class="fw-bold text-success">
+                            ₹ {{ service.price }}
+                        </td>
+
+                        <td>
+                            {% if service.image %}
+                                <img src="{{ service.image.url }}" 
+                                     class="service-img">
+                            {% else %}
+                                <span class="text-muted">No Image</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'edit_service' service.id %}" 
+                               class="btn btn-warning btn-sm me-1">
+                               ✏ Edit
+                            </a>
+
+                            <a href="{% url 'delete_service' service.id %}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Delete this service?')">
+                               🗑 Delete
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No Services Found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
